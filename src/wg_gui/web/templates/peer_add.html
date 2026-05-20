@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Add peer — {{ name }} — wg-gui{% endblock %}
+{% block content %}
+<h1>Add peer to <code>{{ name }}</code></h1>
+<form method="post" class="form">
+  <label>Label <input name="label" placeholder="e.g. alice-laptop"></label>
+  <label>AllowedIPs (server-side) <input name="allowed_ips" required placeholder="10.10.0.2/32"></label>
+
+  <fieldset>
+    <legend>Client config (used to build a QR for this peer)</legend>
+    <label>Client address (CIDR) <input name="client_address" required placeholder="10.10.0.2/24"></label>
+    <label>Server endpoint <input name="endpoint" required placeholder="vpn.example.com:51820"></label>
+    <label>Client DNS (optional) <input name="dns" placeholder="1.1.1.1"></label>
+    <label>PersistentKeepalive <input name="keepalive" type="number" value="25" min="0"></label>
+  </fieldset>
+
+  <button class="btn primary" type="submit">Create peer</button>
+</form>
+{% endblock %}

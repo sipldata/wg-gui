@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}New tunnel — wg-gui{% endblock %}
+{% block content %}
+<h1>New tunnel</h1>
+<form method="post" class="form">
+  <label>Name <input name="name" required pattern="[a-zA-Z0-9_-]+" placeholder="e.g. wg0"></label>
+  <label>Address (CIDR) <input name="address" required placeholder="10.10.0.1/24"></label>
+  <label>Listen port <input name="listen_port" type="number" value="51820" min="1" max="65535"></label>
+  <label>DNS (optional) <input name="dns" placeholder="1.1.1.1, 1.0.0.1"></label>
+  <button class="btn primary" type="submit">Create</button>
+</form>
+{% endblock %}

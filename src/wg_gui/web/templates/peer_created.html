@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Peer created — wg-gui{% endblock %}
+{% block content %}
+<h1>Peer <code>{{ label }}</code> created</h1>
+
+<div class="warning">
+  This is the only time the private key is shown. Save the config file or scan the QR now — wg-gui does not store private keys.
+</div>
+
+<div class="peer-created">
+  <div class="qr">
+    <img src="{{ url_for('qr', data=client_cfg) }}" alt="QR code">
+  </div>
+  <div class="cfg">
+    <h2>Client config</h2>
+    <pre><code>{{ client_cfg }}</code></pre>
+    <a class="btn primary" href="{{ url_for('download_peer', data=client_cfg) }}">Download .conf</a>
+    <a class="btn" href="{{ url_for('tunnel_detail', name=name) }}">Back to tunnel</a>
+  </div>
+</div>
+{% endblock %}

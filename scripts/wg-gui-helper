@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Privileged helper for wg-gui.
+
+Invoked exclusively via `pkexec` from the desktop frontend. Runs as root,
+performs one operation, prints a JSON result to stdout, exits.
+
+Subcommands:
+    list-tunnels                              → JSON list[dict]
+    tunnel-status NAME                        → JSON list[dict]
+    tunnel-up NAME                            → "" (stdout from wg-quick)
+    tunnel-down NAME                          → ""
+    create-tunnel  (JSON payload on stdin)    → JSON {"path": "..."}
+    delete-tunnel NAME                        → JSON true/false
+    add-peer  (JSON payload on stdin)         → JSON {...}
+    remove-peer TUNNEL PUBKEY RELOAD          → JSON true/false
+    get-tunnel-config NAME                    → JSON {...}
+    server-pubkey NAME                        → JSON "key..."
+
+The dispatcher imports wg_gui.core directly; because we are root, the
+`dispatch_or_run_local()` checks in those functions short-circuit and the
+real implementations run here.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from dataclasses import asdict
+from pathlib import Path
+
+# When installed, the package lives at /usr/lib/wg-gui/wg_gui/
+sys.path.insert(0, "/usr/lib/wg-gui")
+
+from wg_gui.core import (  # noqa: E402
+    WireGuardError,
+    add_peer,
+    create_tunnel,
+    delete_tunnel,
+    get_server_pubkey,
+    get_tunnel_config,
+    list_tunnels,
+    remove_peer,
+    tunnel_down,
+    tunnel_status,
+    tunnel_up,
+)
+
+
+def _die(msg: str, code: int = 1) -> None:
+    print(msg, file=sys.stderr)
+    sys.exit(code)
+
+
+def _ok(payload) -> None:
+    """Serialize payload as JSON to stdout and exit 0."""
+    print(json.dumps(payload, default=_json_default))
+    sys.exit(0)
+
+
+def _json_default(obj):
+    if isinstance(obj, Path):
+        return str(obj)
+    raise TypeError(f"unserializable: {type(obj).__name__}")
+
+
+def _read_stdin_json() -> dict:
+    raw = sys.stdin.read().strip()
+    if not raw:
+        return {}
+    return json.loads(raw)
+
+
+def main() -> int:
+    if os.geteuid() != 0:
+        _die("wg-gui-helper must run as root (it is invoked via pkexec).", 2)
+
+    argv = sys.argv[1:]
+    if not argv:
+        _die("usage: wg-gui-helper <subcommand> [args]", 2)
+
+    sub, *rest = argv
+
+    try:
+        if sub == "list-tunnels":
+            _ok([asdict(t) for t in list_tunnels()])
+
+        elif sub == "tunnel-status":
+            (name,) = rest
+            _ok([asdict(p) for p in tunnel_status(name)])
+
+        elif sub == "tunnel-up":
+            (name,) = rest
+            _ok(tunnel_up(name))
+
+        elif sub == "tunnel-down":
+            (name,) = rest
+            _ok(tunnel_down(name))
+
+        elif sub == "create-tunnel":
+            payload = _read_stdin_json()
+            path = create_tunnel(
+                payload["name"],
+                address=payload["address"],
+                listen_port=int(payload.get("listen_port") or 51820),
+                dns=payload.get("dns"),
+                private_key=payload.get("private_key"),
+            )
+            _ok({"path": str(path)})
+
+        elif sub == "delete-tunnel":
+            (name,) = rest
+            _ok(delete_tunnel(name))
+
+        elif sub == "add-peer":
+            payload = _read_stdin_json()
+            result = add_peer(
+                payload["tunnel"],
+                payload.get("name", ""),
+                payload["allowed_ips"],
+                public_key=payload.get("public_key"),
+                preshared_key=payload.get("preshared_key"),
+                persistent_keepalive=payload.get("persistent_keepalive"),
+                reload=payload.get("reload", True),
+            )
+            _ok(result)
+
+        elif sub == "remove-peer":
+            tunnel, pubkey, reload_flag = rest
+            _ok(remove_peer(tunnel, pubkey, reload=reload_flag in ("1", "True", "true")))
+
+        elif sub == "get-tunnel-config":
+            (name,) = rest
+            _ok(get_tunnel_config(name))
+
+        elif sub == "server-pubkey":
+            (name,) = rest
+            _ok(get_server_pubkey(name))
+
+        else:
+            _die(f"unknown subcommand: {sub}", 2)
+
+    except WireGuardError as e:
+        _die(str(e), 1)
+    except (KeyError, ValueError, TypeError) as e:
+        _die(f"bad arguments: {e}", 2)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

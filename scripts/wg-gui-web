@@ -1,0 +1,6 @@
+#!/bin/sh
+# Launcher for the wg-gui-web headless service.
+set -e
+
+export PYTHONPATH=/usr/lib/wg-gui:${PYTHONPATH:-}
+exec python3 -m wg_gui.web "$@"

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Tunnels — wg-gui{% endblock %}
+{% block content %}
+<h1>Tunnels</h1>
+
+{% if not tunnels %}
+  <p class="empty">No tunnels yet. <a href="{{ url_for('tunnel_new') }}">Create one</a>.</p>
+{% else %}
+<table class="tunnels">
+  <thead>
+    <tr><th>Name</th><th>Status</th><th>Address</th><th>Port</th><th>Peers</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for t in tunnels %}
+    <tr>
+      <td><a href="{{ url_for('tunnel_detail', name=t.name) }}">{{ t.name }}</a></td>
+      <td>
+        {% if t.active %}<span class="pill ok">up</span>
+        {% else %}<span class="pill off">down</span>
+        {% endif %}
+      </td>
+      <td><code>{{ t.address or '—' }}</code></td>
+      <td>{{ t.listen_port or '—' }}</td>
+      <td>{{ t.peer_count }}</td>
+      <td class="actions">
+        <a class="btn" href="{{ url_for('tunnel_detail', name=t.name) }}">Open</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

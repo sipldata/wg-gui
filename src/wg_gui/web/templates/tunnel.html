@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} — wg-gui{% endblock %}
+{% block content %}
+<div class="tunnel-header">
+  <h1>{{ name }}
+    {% if active %}<span class="pill ok">up</span>{% else %}<span class="pill off">down</span>{% endif %}
+  </h1>
+  <form method="post" action="{% if active %}{{ url_for('tunnel_down_route', name=name) }}{% else %}{{ url_for('tunnel_up_route', name=name) }}{% endif %}" class="inline">
+    <button class="btn primary">{% if active %}Bring down{% else %}Bring up{% endif %}</button>
+  </form>
+  <form method="post" action="{{ url_for('tunnel_delete', name=name) }}" class="inline" onsubmit="return confirm('Delete tunnel {{ name }}?')">
+    <button class="btn danger">Delete tunnel</button>
+  </form>
+</div>
+
+<section class="iface">
+  <h2>Interface</h2>
+  <dl>
+    <dt>Address</dt><dd><code>{{ cfg.interface.keys.get('Address','—') }}</code></dd>
+    <dt>Listen port</dt><dd>{{ cfg.interface.keys.get('ListenPort','—') }}</dd>
+    {% if cfg.interface.keys.get('DNS') %}
+    <dt>DNS</dt><dd>{{ cfg.interface.keys.get('DNS') }}</dd>
+    {% endif %}
+  </dl>
+</section>
+
+<section class="peers">
+  <div class="row">
+    <h2>Peers ({{ peers|length }})</h2>
+    <a class="btn primary" href="{{ url_for('peer_add', name=name) }}">+ Add peer</a>
+  </div>
+
+  {% if not peers %}
+    <p class="empty">No peers yet.</p>
+  {% else %}
+  <table class="peers">
+    <thead>
+      <tr><th>Label</th><th>Public key</th><th>Allowed IPs</th><th>Last handshake</th><th>RX / TX</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for p in peers %}
+      <tr>
+        <td>{{ p.label or '—' }}</td>
+        <td><code class="pubkey">{{ p.public_key[:20] }}…</code></td>
+        <td><code>{{ p.allowed_ips }}</code></td>
+        <td>
+          {% if p.live %}{{ humanize_handshake(p.live.latest_handshake) }}{% else %}—{% endif %}
+        </td>
+        <td>
+          {% if p.live %}{{ humanize_bytes(p.live.transfer_rx) }} / {{ humanize_bytes(p.live.transfer_tx) }}{% else %}—{% endif %}
+        </td>
+        <td class="actions">
+          <form method="post" action="{{ url_for('peer_remove_route', name=name, pubkey=p.public_key) }}" onsubmit="return confirm('Remove this peer?')">
+            <button class="btn danger small">Remove</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endblock %}

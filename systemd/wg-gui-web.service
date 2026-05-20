@@ -1,0 +1,27 @@
+[Unit]
+Description=wg-gui web UI
+Documentation=https://github.com/
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/wg-gui-web
+Restart=on-failure
+RestartSec=3
+
+# Defaults — override in /etc/default/wg-gui-web or via drop-in:
+#   systemctl edit wg-gui-web
+Environment=WG_GUI_HOST=127.0.0.1
+Environment=WG_GUI_PORT=51821
+EnvironmentFile=-/etc/default/wg-gui-web
+
+# Hardening
+NoNewPrivileges=false
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/etc/wireguard /run
+
+[Install]
+WantedBy=multi-user.target

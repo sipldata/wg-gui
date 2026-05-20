@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=wg-gui
+GenericName=WireGuard Manager
+Comment=Manage WireGuard tunnels and peers
+Exec=wg-gui
+Icon=network-vpn
+Terminal=false
+Categories=Network;System;Settings;
+Keywords=VPN;WireGuard;Tunnel;Network;
+StartupNotify=true

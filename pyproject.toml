@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wg-gui"
+version = "0.2.0"
+description = "GUI for WireGuard (GTK desktop + Flask web)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+authors = [
+    { name = "Chaman", email = "chaman.c@serverguy.com" },
+]
+dependencies = [
+    "flask>=2.0",
+    "qrcode[pil]>=7.0",
+]
+
+[project.scripts]
+wg-gui = "wg_gui.desktop.__main__:main"
+wg-gui-web = "wg_gui.web.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"wg_gui.web" = ["templates/*.html", "static/*"]

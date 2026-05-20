@@ -1,0 +1,31 @@
+from .wireguard import (
+    list_tunnels,
+    tunnel_status,
+    tunnel_up,
+    tunnel_down,
+    add_peer,
+    remove_peer,
+    generate_keypair,
+    peer_config_for_qr,
+    create_tunnel,
+    delete_tunnel,
+    get_tunnel_config,
+    get_server_pubkey,
+    WireGuardError,
+)
+
+__all__ = [
+    "list_tunnels",
+    "tunnel_status",
+    "tunnel_up",
+    "tunnel_down",
+    "add_peer",
+    "remove_peer",
+    "generate_keypair",
+    "peer_config_for_qr",
+    "create_tunnel",
+    "delete_tunnel",
+    "get_tunnel_config",
+    "get_server_pubkey",
+    "WireGuardError",
+]

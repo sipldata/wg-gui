@@ -1,0 +1,11 @@
+#!/bin/sh
+# Launcher for the wg-gui desktop app.
+#
+# The GUI runs as the invoking user so it can attach to the user's Wayland/
+# X11 display. Privileged operations (wg-quick, config writes) are routed
+# through /usr/libexec/wg-gui/wg-gui-helper via pkexec — that policy is
+# `auth_admin_keep`, so one password prompt covers a 5-minute window.
+set -e
+
+export PYTHONPATH=/usr/lib/wg-gui:${PYTHONPATH:-}
+exec python3 -m wg_gui.desktop "$@"

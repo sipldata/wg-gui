@@ -1,0 +1,88 @@
+name: wg-gui
+arch: amd64
+platform: linux
+version: 0.2.0
+section: net
+priority: optional
+maintainer: "Chaman <chaman.c@serverguy.com>"
+description: |
+  GUI for WireGuard with two frontends in one package:
+   * wg-gui      — GTK 4 desktop application
+   * wg-gui-web  — local Flask web UI (for headless servers)
+  Manages standard /etc/wireguard/*.conf files via wg-quick.
+vendor: ZenoCloud
+homepage: https://github.com/
+license: MIT
+
+depends:
+  - wireguard-tools
+  - python3
+  - python3-flask
+  - python3-qrcode
+  - python3-pil
+  - python3-gi
+  - gir1.2-gtk-4.0
+  - gir1.2-adw-1
+  - policykit-1
+
+overrides:
+  rpm:
+    depends:
+      - wireguard-tools
+      - python3
+      - python3-flask
+      - python3-qrcode
+      - python3-pillow
+      - python3-gobject
+      - gtk4
+      - libadwaita
+      - polkit
+
+contents:
+  # Python package — tree-copy the whole src/wg_gui directory
+  - src: ../src/wg_gui
+    dst: /usr/lib/wg-gui/wg_gui
+    type: tree
+
+  # Executables
+  - src: ../scripts/wg-gui
+    dst: /usr/bin/wg-gui
+    file_info:
+      mode: 0755
+  - src: ../scripts/wg-gui-web
+    dst: /usr/bin/wg-gui-web
+    file_info:
+      mode: 0755
+  - src: ../scripts/wg-gui-helper
+    dst: /usr/libexec/wg-gui/wg-gui-helper
+    file_info:
+      mode: 0755
+
+  # System integration
+  - src: ../polkit/io.zeno.wggui.policy
+    dst: /usr/share/polkit-1/actions/io.zeno.wggui.policy
+    file_info:
+      mode: 0644
+  - src: ../systemd/wg-gui-web.service
+    dst: /usr/lib/systemd/system/wg-gui-web.service
+    file_info:
+      mode: 0644
+  - src: ../desktop-entry/wg-gui.desktop
+    dst: /usr/share/applications/wg-gui.desktop
+    file_info:
+      mode: 0644
+
+  # Docs
+  - src: ../README.md
+    dst: /usr/share/doc/wg-gui/README.md
+    file_info:
+      mode: 0644
+  - src: ../LICENSE
+    dst: /usr/share/doc/wg-gui/LICENSE
+    file_info:
+      mode: 0644
+
+scripts:
+  postinstall: ../scripts/postinstall.sh
+  preremove: ../scripts/preremove.sh
+  postremove: ../scripts/postremove.sh
